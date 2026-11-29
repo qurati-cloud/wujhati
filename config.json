@@ -83,7 +83,7 @@
         "VPN"
       ],
       "group": 0,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Surfshark",
@@ -126,7 +126,7 @@
         "Test de connexion"
       ],
       "group": 0,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Cloudflare",
@@ -157,7 +157,7 @@
         "Sécurité Wi-Fi"
       ],
       "group": 0,
-      "enabled": true,
+      "enabled": false,
       "partners": [],
       "description": [
         "",
@@ -175,7 +175,7 @@
         "Numéros virtuels"
       ],
       "group": 0,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Fongo Mobile",
@@ -218,7 +218,7 @@
         "Appels internationaux"
       ],
       "group": 0,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Fongo",
@@ -249,7 +249,7 @@
         "Vols"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Aviasales",
@@ -280,7 +280,7 @@
         "Hébergement"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Booking.com",
@@ -311,7 +311,7 @@
         "Transferts aéroport"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Welcome Pickups",
@@ -366,7 +366,7 @@
         "Location de voiture"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "DiscoverCars",
@@ -397,7 +397,7 @@
         "Trains et bus"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "12Go",
@@ -428,7 +428,7 @@
         "Ferries"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "12Go",
@@ -459,7 +459,7 @@
         "Consigne bagages"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Radical Storage",
@@ -502,7 +502,7 @@
         "Darbna"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Darbna",
@@ -636,7 +636,7 @@
         "Traduction"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "Google Translate",
@@ -667,7 +667,7 @@
         "Météo"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [],
       "description": [
         "",
@@ -685,7 +685,7 @@
         "Visas"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "IATA",
@@ -716,7 +716,7 @@
         "Suivi des vols"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "FlightAware",
@@ -747,7 +747,7 @@
         "Prises électriques"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "IEC",
@@ -778,7 +778,7 @@
         "Urgences et ambassades"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [],
       "description": [
         "",
@@ -796,7 +796,7 @@
         "Horaires de prière"
       ],
       "group": 2,
-      "enabled": true,
+      "enabled": false,
       "partners": [],
       "description": [
         "ابحث عن المواقيت في وجهتك وتحقق من طريقة الحساب.",
@@ -832,7 +832,7 @@
         "Indemnisation de vol"
       ],
       "group": 1,
-      "enabled": true,
+      "enabled": false,
       "partners": [
         {
           "name": "AirHelp",
@@ -1451,15 +1451,14 @@
     "weatherEnabled": false
   },
   "homeFeatured": [
-    "hotel",
-    "flight",
-    "transfer",
-    "esim"
+    "esim",
+    "currency",
+    "maps"
   ],
   "homeQuick": [
-    "vpn",
-    "currency",
     "packing",
-    "darbna"
+    "expenses",
+    "time",
+    "qibla"
   ]
 }
