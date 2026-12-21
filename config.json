@@ -34,12 +34,12 @@
           "name": "Saily",
           "url": "https://saily.com/",
           "affiliate": "",
-          "approved": false,
-          "status": "application_pending",
+          "approved": true,
+          "status": "active_via_travelpayouts",
           "description": [
-            "طلب الشراكة قيد المراجعة؛ الخدمة غير متاحة للحجز بعد.",
-            "Affiliate application under review; booking not yet available.",
-            "Demande d’affiliation en cours d’examen ; réservation non disponible."
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
           ]
         },
         {
@@ -64,6 +64,30 @@
             "طلب الشراكة قيد المراجعة؛ الخدمة غير متاحة للحجز بعد.",
             "Affiliate application under review; booking not yet available.",
             "Demande d’affiliation en cours d’examen ; réservation non disponible."
+          ]
+        },
+        {
+          "name": "Yesim",
+          "url": "https://yesim.app/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
+        {
+          "name": "GigSky",
+          "url": "https://www.gigsky.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
           ]
         }
       ],
