@@ -6,3 +6,6 @@ footer p{margin:6px 0}footer a{color:#087e8b}
 footer .wamdah{display:inline-flex;align-items:center;gap:8px;margin-top:8px;color:#58747a;text-decoration:none;font-size:.85rem}
 footer .wamdah img{border-radius:6px}
 .panel .notice{font-size:.85rem;margin-top:14px}
+.partner-links{display:grid;gap:10px;margin:14px 0}
+.partner-link{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid #d7e3e6;border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.partner-link strong{color:#087e8b}.partner-link span{font-size:.9rem;color:#58747a}

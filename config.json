@@ -273,8 +273,20 @@
         "Vols"
       ],
       "group": 1,
-      "enabled": false,
+      "enabled": true,
       "partners": [
+        {
+          "name": "Kiwi.com",
+          "url": "https://www.kiwi.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
         {
           "name": "Aviasales",
           "url": "https://www.aviasales.com/",
@@ -289,9 +301,9 @@
         }
       ],
       "description": [
-        "",
-        "",
-        ""
+        "ابحث عن رحلات الطيران لدى شركائنا.",
+        "Search flights with our partners.",
+        "Recherchez des vols chez nos partenaires."
       ],
       "visual": "flight"
     },
@@ -365,12 +377,12 @@
           "name": "GetTransfer",
           "url": "https://gettransfer.com/",
           "affiliate": "",
-          "approved": false,
-          "status": "traffic_requirement",
+          "approved": true,
+          "status": "active_via_travelpayouts",
           "description": [
-            "",
-            "",
-            ""
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
           ]
         }
       ],
@@ -390,8 +402,32 @@
         "Location de voiture"
       ],
       "group": 1,
-      "enabled": false,
+      "enabled": true,
       "partners": [
+        {
+          "name": "Auto Europe",
+          "url": "https://www.autoeurope.eu/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
+        {
+          "name": "QEEQ",
+          "url": "https://www.qeeq.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
         {
           "name": "DiscoverCars",
           "url": "https://www.discovercars.com/",
@@ -406,9 +442,9 @@
         }
       ],
       "description": [
-        "",
-        "",
-        ""
+        "قارن تأجير السيارات لدى شركائنا.",
+        "Compare car rentals with our partners.",
+        "Comparez les locations de voiture."
       ],
       "visual": "car"
     },
@@ -473,6 +509,61 @@
         ""
       ],
       "visual": "ferry"
+    },
+    {
+      "id": "tours",
+      "icon": "★",
+      "labels": [
+        "الجولات والأنشطة",
+        "Tours & activities",
+        "Visites et activités"
+      ],
+      "group": 1,
+      "enabled": true,
+      "partners": [
+        {
+          "name": "Klook",
+          "url": "https://www.klook.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
+        {
+          "name": "KKday",
+          "url": "https://www.kkday.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        },
+        {
+          "name": "Tiqets",
+          "url": "https://www.tiqets.com/",
+          "affiliate": "",
+          "approved": true,
+          "status": "active_via_travelpayouts",
+          "description": [
+            "متاح عبر Travelpayouts.",
+            "Available via Travelpayouts.",
+            "Disponible via Travelpayouts."
+          ]
+        }
+      ],
+      "description": [
+        "تذاكر المعالم والجولات في وجهتك.",
+        "Attraction tickets and tours at your destination.",
+        "Billets et visites à destination."
+      ],
+      "visual": "tours"
     },
     {
       "id": "luggage",
