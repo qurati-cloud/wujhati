@@ -511,61 +511,6 @@
       "visual": "ferry"
     },
     {
-      "id": "tours",
-      "icon": "★",
-      "labels": [
-        "الجولات والأنشطة",
-        "Tours & activities",
-        "Visites et activités"
-      ],
-      "group": 1,
-      "enabled": true,
-      "partners": [
-        {
-          "name": "Klook",
-          "url": "https://www.klook.com/",
-          "affiliate": "",
-          "approved": true,
-          "status": "active_via_travelpayouts",
-          "description": [
-            "متاح عبر Travelpayouts.",
-            "Available via Travelpayouts.",
-            "Disponible via Travelpayouts."
-          ]
-        },
-        {
-          "name": "KKday",
-          "url": "https://www.kkday.com/",
-          "affiliate": "",
-          "approved": true,
-          "status": "active_via_travelpayouts",
-          "description": [
-            "متاح عبر Travelpayouts.",
-            "Available via Travelpayouts.",
-            "Disponible via Travelpayouts."
-          ]
-        },
-        {
-          "name": "Tiqets",
-          "url": "https://www.tiqets.com/",
-          "affiliate": "",
-          "approved": true,
-          "status": "active_via_travelpayouts",
-          "description": [
-            "متاح عبر Travelpayouts.",
-            "Available via Travelpayouts.",
-            "Disponible via Travelpayouts."
-          ]
-        }
-      ],
-      "description": [
-        "تذاكر المعالم والجولات في وجهتك.",
-        "Attraction tickets and tours at your destination.",
-        "Billets et visites à destination."
-      ],
-      "visual": "tours"
-    },
-    {
       "id": "luggage",
       "icon": "▧",
       "labels": [
