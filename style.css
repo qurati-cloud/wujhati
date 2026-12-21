@@ -51,3 +51,6 @@ footer .wamdah img{border-radius:6px}
 .wx{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .wx div{display:grid;gap:2px;background:#f2f8f8;border-radius:10px;padding:8px;text-align:center;font-size:13px}.wx b{font-size:14px}
 @media(max-width:600px){.planner-form{grid-template-columns:1fr 1fr}.pf-from,.pf-to{grid-column:1/-1}.flight{grid-template-columns:auto 1fr}.f-price{grid-column:1/-1;grid-template-columns:1fr auto;align-items:center;justify-items:stretch}}
+.ph-chips button{background:#ffffff1f;border:1px solid #ffffff4d;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;color:white;transition:background .15s,transform .15s}
+.ph-chips button:hover{background:#ffffff38;transform:translateY(-2px)}
+.ph-chips button.more{background:#f6ae53;border-color:#f6ae53;color:#14353e}
