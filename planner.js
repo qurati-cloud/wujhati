@@ -3,6 +3,7 @@
 (() => {
   const FN = 'https://dpvzzkhbsicbkjaazjjd.supabase.co/functions/v1/wujhati-flights';
   const MARKER = '811337';
+  const CUR={"AT":"EUR","BE":"EUR","HR":"EUR","CY":"EUR","EE":"EUR","FI":"EUR","FR":"EUR","DE":"EUR","GR":"EUR","IE":"EUR","IT":"EUR","LV":"EUR","LT":"EUR","LU":"EUR","MT":"EUR","NL":"EUR","PT":"EUR","SK":"EUR","SI":"EUR","ES":"EUR","AD":"EUR","MC":"EUR","SM":"EUR","VA":"EUR","ME":"EUR","XK":"EUR","GF":"EUR","GP":"EUR","MQ":"EUR","RE":"EUR","YT":"EUR","BL":"EUR","MF":"EUR","PM":"EUR","US":"USD","CA":"CAD","GB":"GBP","LB":"LBP","TR":"TRY","AE":"AED","SA":"SAR","QA":"QAR","KW":"KWD","BH":"BHD","OM":"OMR","JO":"JOD","EG":"EGP","MA":"MAD","DZ":"DZD","TN":"TND","LY":"LYD","SY":"SYP","IQ":"IQD","IR":"IRR","YE":"YER","SD":"SDG","PS":"ILS","IL":"ILS","CH":"CHF","LI":"CHF","NO":"NOK","SE":"SEK","DK":"DKK","IS":"ISK","PL":"PLN","CZ":"CZK","HU":"HUF","RO":"RON","BG":"BGN","RS":"RSD","BA":"BAM","MK":"MKD","AL":"ALL","MD":"MDL","UA":"UAH","BY":"BYN","RU":"RUB","GE":"GEL","AM":"AMD","AZ":"AZN","KZ":"KZT","UZ":"UZS","KG":"KGS","TJ":"TJS","TM":"TMT","AF":"AFN","PK":"PKR","IN":"INR","BD":"BDT","LK":"LKR","NP":"NPR","BT":"BTN","MV":"MVR","CN":"CNY","HK":"HKD","MO":"MOP","TW":"TWD","JP":"JPY","KR":"KRW","MN":"MNT","TH":"THB","VN":"VND","LA":"LAK","KH":"KHR","MM":"MMK","MY":"MYR","SG":"SGD","ID":"IDR","PH":"PHP","BN":"BND","TL":"USD","AU":"AUD","NZ":"NZD","FJ":"FJD","PG":"PGK","MX":"MXN","GT":"GTQ","HN":"HNL","SV":"USD","NI":"NIO","CR":"CRC","PA":"PAB","CU":"CUP","DO":"DOP","HT":"HTG","JM":"JMD","BS":"BSD","BB":"BBD","TT":"TTD","PR":"USD","CO":"COP","VE":"VES","EC":"USD","PE":"PEN","BO":"BOB","CL":"CLP","AR":"ARS","UY":"UYU","PY":"PYG","BR":"BRL","GY":"GYD","SR":"SRD","ZA":"ZAR","NG":"NGN","GH":"GHS","KE":"KES","TZ":"TZS","UG":"UGX","RW":"RWF","ET":"ETB","SN":"XOF","CI":"XOF","ML":"XOF","BF":"XOF","NE":"XOF","TG":"XOF","BJ":"XOF","GW":"XOF","CM":"XAF","GA":"XAF","TD":"XAF","CF":"XAF","CG":"XAF","GQ":"XAF","CD":"CDF","AO":"AOA","ZM":"ZMW","ZW":"ZWL","MW":"MWK","MZ":"MZN","NA":"NAD","BW":"BWP","LS":"LSL","SZ":"SZL","MG":"MGA","MU":"MUR","SC":"SCR","CV":"CVE","GM":"GMD","GN":"GNF","SL":"SLE","LR":"LRD","MR":"MRU","SO":"SOS","DJ":"DJF","ER":"ERN","SS":"SSP","BI":"BIF","KM":"KMF"};
   const loc = () => ['ar', 'en', 'fr'][i()];
   const tx = (a, e, f) => t(a, e, f);
 
@@ -205,7 +206,7 @@
         const inTrip = days.filter(x => x.d >= p.depart && x.d <= (p.ret || p.depart));
         const show = (inTrip.length ? inTrip : days).slice(0, 7);
         cards.weather = '<div class="panel info-card"><h4>' + (inTrip.length ? tx('الطقس أثناء رحلتك', 'Weather during your trip', 'Météo pendant le voyage') : tx('الطقس هذه الأيام', 'Weather these days', 'Météo actuelle')) + '</h4>' +
-          (inTrip.length ? '' : '<p class="muted">' + tx('توقعات أيام رحلتك تظهر قبل السفر بـ ١٦ يومًا.', 'Forecast for your dates appears 16 days before travel.', 'Prévisions disponibles 16 jours avant.') + '</p>') +
+          (inTrip.length ? '' : '<p class="muted">' + tx('توقعات أيام رحلتك تظهر قبل السفر بـ 16 يومًا.', 'Forecast for your dates appears 16 days before travel.', 'Prévisions disponibles 16 jours avant.') + '</p>') +
           '<div class="wx">' + show.map(x => '<div><span>' + E(fmtDate(x.d, { weekday: 'short', day: 'numeric' })) + '</span><b>' + Math.round(x.max) + '° / ' + Math.round(x.min) + '°</b><small>' + E(WMO(x.c)) + '</small></div>').join('') + '</div></div>';
         const diffH = Math.round((w.utc_offset_seconds / 3600 + new Date().getTimezoneOffset() / 60) * 2) / 2;
         const abs = Math.abs(diffH);
@@ -213,17 +214,12 @@
         draw();
       }).catch(() => {}));
     }
-    if (p.to.country_code) {
-      jobs.push(Promise.all([
-        fetch('https://restcountries.com/v3.1/alpha/' + p.to.country_code + '?fields=currencies', { signal: AbortSignal.timeout(10000) }).then(r => r.json()),
-        fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(10000) }).then(r => r.json())
-      ]).then(([c, fx]) => {
-        const code = Object.keys(c.currencies || {})[0];
-        if (!code) return;
-        const name = c.currencies[code]?.name || code;
-        let dn = name; try { dn = new Intl.DisplayNames([loc()], { type: 'currency' }).of(code) || name; } catch {}
+    const code = CUR[p.to.country_code];
+    if (code) {
+      jobs.push(fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(10000) }).then(r => r.json()).then(fx => {
+        let dn = code; try { dn = new Intl.DisplayNames([loc()], { type: 'currency' }).of(code) || code; } catch {}
         const rate = fx.rates?.[code];
-        cards.money = '<div class="panel info-card"><h4>' + tx('العملة', 'Currency', 'Devise') + '</h4><p><b>' + E(dn) + ' (' + E(code) + ')</b></p>' + (rate && code !== 'USD' ? '<p>' + tx('١ دولار أمريكي = ', '1 US dollar = ', '1 dollar US = ') + E(rate >= 100 ? Math.round(rate).toLocaleString() : rate.toFixed(2)) + ' ' + E(code) + '</p>' : '') + '<button type="button" class="link-btn" data-page="currency">' + tx('محوّل العملات', 'Currency converter', 'Convertisseur') + '</button></div>';
+        cards.money = '<div class="panel info-card"><h4>' + tx('العملة', 'Currency', 'Devise') + '</h4><p><b>' + E(dn) + ' (' + E(code) + ')</b></p>' + (rate && code !== 'USD' ? '<p>' + tx('1 دولار أمريكي = ', '1 US dollar = ', '1 dollar US = ') + E(rate >= 100 ? Math.round(rate).toLocaleString('en') : rate.toFixed(2)) + ' ' + E(code) + '</p>' : '') + '<button type="button" class="link-btn" data-page="currency">' + tx('محوّل العملات', 'Currency converter', 'Convertisseur') + '</button></div>';
         draw();
       }).catch(() => {}));
     }
