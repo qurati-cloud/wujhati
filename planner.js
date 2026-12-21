@@ -1,0 +1,246 @@
+// Wujhati trip planner: one form, one trip page (flights, eSIM, transfers, cars, destination info).
+// Uses globals from app.js at call time: $, E, L, S, t, i, lang, page, render, parseAiralo, sharedDestination.
+(() => {
+  const FN = 'https://dpvzzkhbsicbkjaazjjd.supabase.co/functions/v1/wujhati-flights';
+  const MARKER = '811337';
+  const loc = () => ['ar', 'en', 'fr'][i()];
+  const tx = (a, e, f) => t(a, e, f);
+
+  // ---- Arabic number–noun grammar helpers ----
+  const arCount = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many);
+  const travelersText = n => loc() === 'ar' ? arCount(n, 'مسافر واحد', 'مسافران', 'مسافرين', 'مسافرًا') : loc() === 'fr' ? n + (n === 1 ? ' voyageur' : ' voyageurs') : n + (n === 1 ? ' traveler' : ' travelers');
+  const stopsText = n => n === 0 ? tx('مباشر', 'Direct', 'Direct') : loc() === 'ar' ? arCount(n, 'توقف واحد', 'توقفان', 'توقفات', 'توقفًا') : loc() === 'fr' ? n + (n === 1 ? ' escale' : ' escales') : n + (n === 1 ? ' stop' : ' stops');
+  const daysText = n => loc() === 'ar' ? arCount(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا') : loc() === 'fr' ? n + (n === 1 ? ' jour' : ' jours') : n + (n === 1 ? ' day' : ' days');
+  const hoursText = n => loc() === 'ar' ? arCount(n, 'ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة') : n + (loc() === 'fr' ? ' h' : (n === 1 ? ' hour' : ' hours'));
+  const fmtDate = (d, opts) => { try { return new Intl.DateTimeFormat(loc() === 'ar' ? 'ar-u-nu-latn' : loc(), opts || { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d)); } catch { return d; } };
+  const fmtTime = d => { try { return new Intl.DateTimeFormat(loc() === 'ar' ? 'ar-u-nu-latn' : loc(), { hour: '2-digit', minute: '2-digit' }).format(new Date(d)); } catch { return ''; } };
+  const money = (v, cur) => { try { return new Intl.NumberFormat(loc() === 'ar' ? 'ar-u-nu-latn' : loc(), { style: 'currency', currency: cur.toUpperCase(), maximumFractionDigits: 0 }).format(v); } catch { return Math.round(v) + ' ' + cur.toUpperCase(); } };
+  const today = () => new Date().toISOString().slice(0, 10);
+  const ddmm = d => d.slice(8, 10) + d.slice(5, 7);
+
+  // ---- shared plan in URL ----
+  try {
+    const p = new URLSearchParams(location.search).get('plan');
+    if (p) { const plan = JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g, '+').replace(/_/g, '/'))))); if (validPlan(plan)) localStorage.setItem('wj-plan', JSON.stringify(plan)); }
+  } catch {}
+  function validPlan(p) {
+    const okPlace = x => x && /^[A-Z]{3}$/.test(x.code || '') && typeof x.name === 'string' && /^[A-Z]{2}$/.test(x.country_code || '');
+    return p && okPlace(p.from) && okPlace(p.to) && /^\d{4}-\d{2}-\d{2}$/.test(p.depart || '') && (!p.ret || /^\d{4}-\d{2}-\d{2}$/.test(p.ret)) && Number.isInteger(p.adults) && p.adults >= 1 && p.adults <= 9;
+  }
+  const encodePlan = p => btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const prevShare = window.wjShareUrl;
+  window.wjShareUrl = () => {
+    const plan = L('plan', null);
+    if (page === 'trip' && validPlan(plan)) { const u = new URL('./', location.href); u.searchParams.set('page', 'trip'); u.searchParams.set('lang', lang); u.searchParams.set('plan', encodePlan(plan)); return u.href; }
+    return prevShare ? prevShare() : location.href;
+  };
+
+  // ---- form ----
+  const field = (name, label, html) => '<label class="pf-field pf-' + name + '"><span>' + label + '</span>' + html + '</label>';
+  function placeField(name, label, placeholder, value) {
+    return field(name, label, '<div class="pf-place"><input name="' + name + '" autocomplete="off" required maxlength="60" placeholder="' + E(placeholder) + '" value="' + E(value ? value.name + ' (' + value.code + ')' : '') + '" data-code="' + E(value?.code || '') + '"><div class="pf-suggest" role="listbox"></div></div>');
+  }
+  window.plannerForm = (compact) => {
+    const p = L('plan', null) || {};
+    return '<form id="plannerForm" class="planner-form' + (compact ? ' compact' : '') + '" novalidate>' +
+      placeField('from', tx('من', 'From', 'De'), tx('مدينة الانطلاق', 'Departure city', 'Ville de départ'), p.from) +
+      placeField('to', tx('إلى', 'To', 'À'), tx('إلى أين تسافر؟', 'Where to?', 'Où allez-vous ?'), p.to) +
+      field('depart', tx('الذهاب', 'Depart', 'Aller'), '<input type="date" name="depart" required min="' + today() + '" value="' + E(p.depart || '') + '">') +
+      field('ret', tx('العودة (اختياري)', 'Return (optional)', 'Retour (facultatif)'), '<input type="date" name="ret" min="' + today() + '" value="' + E(p.ret || '') + '">') +
+      field('adults', tx('المسافرون', 'Travelers', 'Voyageurs'), '<select name="adults">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<option value="' + n + '"' + ((p.adults || 1) === n ? ' selected' : '') + '>' + E(travelersText(n)) + '</option>').join('') + '</select>') +
+      '<button class="primary pf-go" type="submit">' + tx('جهّز رحلتي', 'Plan my trip', 'Préparer mon voyage') + '</button>' +
+      '<p class="pf-error" role="alert"></p></form>';
+  };
+  window.plannerHero = () => '<section class="hero planner-hero"><div class="ph-deco" aria-hidden="true"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 100 C 120 10, 260 140, 400 30" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="6 8"/><g transform="translate(330 40) rotate(-20)"><path d="M0 0 L22 6 L0 12 L4 6 Z" fill="#f6ae53"/></g></svg></div>' +
+    '<small>' + tx('تطبيق واحد لكل الرحلة', 'One app for the whole trip', 'Une appli pour tout le voyage') + '</small>' +
+    '<h1>' + tx('رحلتك كاملة بكبسة زر', 'Your whole trip in one tap', 'Tout votre voyage en un clic') + '</h1>' +
+    '<p>' + tx('طيران، إنترنت، نقل من المطار وسيارات… قارن الأسعار واختر بنفسك.', 'Flights, internet, airport transfers and cars — compare prices and choose yourself.', 'Vols, internet, transferts et voitures — comparez et choisissez.') + '</p>' +
+    window.plannerForm(false) +
+    '<div class="ph-chips">' + [tx('أسعار الطيران', 'Flight prices', 'Prix des vols'), 'eSIM', tx('نقل المطار', 'Airport transfers', 'Transferts'), tx('تأجير السيارات', 'Car rental', 'Location de voiture'), tx('الطقس والعملة', 'Weather & currency', 'Météo et devise')].map(c => '<span>' + E(c) + '</span>').join('') + '</div></section>';
+
+  async function searchPlaces(term) {
+    const r = await fetch(FN + '?action=places&locale=' + loc() + '&term=' + encodeURIComponent(term), { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw Error('places');
+    return r.json();
+  }
+  function bindPlace(input, store) {
+    const box = input.parentElement.querySelector('.pf-suggest');
+    let timer, seq = 0;
+    input.addEventListener('input', () => {
+      input.dataset.code = ''; store[input.name] = null; clearTimeout(timer);
+      const term = input.value.trim(); box.innerHTML = '';
+      if (term.length < 2) return;
+      timer = setTimeout(async () => {
+        const my = ++seq;
+        try {
+          const list = await searchPlaces(term);
+          if (my !== seq) return;
+          box.innerHTML = '';
+          for (const p of list) {
+            if (!p.code) continue;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'pf-opt';
+            b.textContent = p.name + (p.country ? '، ' + p.country : '') + ' (' + p.code + ')';
+            b.onclick = () => { store[input.name] = p; input.value = p.name + ' (' + p.code + ')'; input.dataset.code = p.code; box.innerHTML = ''; };
+            box.appendChild(b);
+          }
+          if (!box.children.length) box.textContent = tx('لا نتائج', 'No results', 'Aucun résultat');
+        } catch { if (my === seq) box.textContent = tx('تعذر البحث الآن', 'Search unavailable', 'Recherche indisponible'); }
+      }, 250);
+    });
+    input.addEventListener('blur', () => setTimeout(() => { box.innerHTML = ''; }, 200));
+  }
+  function bindForm() {
+    const form = $('plannerForm'); if (!form || form.dataset.bound) return; form.dataset.bound = '1';
+    const old = L('plan', null) || {};
+    const store = { from: old.from || null, to: old.to || null };
+    bindPlace(form.elements.from, store); bindPlace(form.elements.to, store);
+    const err = form.querySelector('.pf-error');
+    form.elements.depart.addEventListener('change', () => { form.elements.ret.min = form.elements.depart.value || today(); });
+    form.onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      for (const k of ['from', 'to']) {
+        if (!store[k] && form.elements[k].value.trim().length >= 2) {
+          try { const list = await searchPlaces(form.elements[k].value.trim()); if (list[0]?.code) store[k] = list[0]; } catch {}
+        }
+      }
+      const depart = form.elements.depart.value, ret = form.elements.ret.value, adults = Number(form.elements.adults.value);
+      if (!store.from || !store.to) { err.textContent = tx('اختر مدينة الانطلاق والوجهة من القائمة.', 'Choose both cities from the list.', 'Choisissez les deux villes dans la liste.'); return; }
+      if (store.from.code === store.to.code) { err.textContent = tx('مدينة الانطلاق والوجهة متطابقتان.', 'Departure and destination are the same.', 'Départ et destination identiques.'); return; }
+      if (!depart || depart < today()) { err.textContent = tx('اختر تاريخ ذهاب صحيحًا.', 'Choose a valid departure date.', 'Choisissez une date valide.'); return; }
+      if (ret && ret < depart) { err.textContent = tx('تاريخ العودة قبل تاريخ الذهاب.', 'Return is before departure.', 'Retour avant le départ.'); return; }
+      const clean = p => ({ code: p.code, name: p.name, country: p.country || '', country_code: p.country_code || '', lat: p.lat, lon: p.lon });
+      S('plan', { from: clean(store.from), to: clean(store.to), depart, ret: ret || '', adults });
+      S('destination', store.to.name);
+      page = 'trip'; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  }
+
+  // ---- trip page ----
+  window.plannerTripPage = () => {
+    const p = L('plan', null);
+    if (!validPlan(p)) return '<h2>' + tx('جهّز رحلتك', 'Plan your trip', 'Préparez votre voyage') + '</h2><section class="panel">' + window.plannerForm(true) + '</section>';
+    const nights = p.ret ? Math.round((new Date(p.ret) - new Date(p.depart)) / 864e5) : 0;
+    return '<section class="trip-head"><div><small>' + tx('رحلتي', 'My trip', 'Mon voyage') + '</small><h2>' + E(p.from.name) + ' <span aria-hidden="true">←</span> ' + E(p.to.name) + '</h2>' +
+      '<p>' + E(fmtDate(p.depart, { day: 'numeric', month: 'long', year: 'numeric' })) + (p.ret ? ' – ' + E(fmtDate(p.ret, { day: 'numeric', month: 'long', year: 'numeric' })) + ' · ' + E(daysText(nights)) : ' · ' + tx('ذهاب فقط', 'One way', 'Aller simple')) + ' · ' + E(travelersText(p.adults)) + '</p></div>' +
+      '<div class="row"><button type="button" id="tripEdit">' + tx('تعديل', 'Edit', 'Modifier') + '</button><button type="button" id="tripShare">' + tx('مشاركة الرحلة', 'Share trip', 'Partager') + '</button></div></section>' +
+      '<div id="tripEditBox" hidden class="panel">' + window.plannerForm(true) + '</div>' +
+      '<section class="trip-sec"><h3>' + tx('الطيران', 'Flights', 'Vols') + '</h3><div id="tripFlights" class="panel">' + tx('جارٍ البحث عن أرخص الأسعار…', 'Finding the cheapest prices…', 'Recherche des meilleurs prix…') + '</div></section>' +
+      '<section class="trip-sec"><h3>' + tx('الإنترنت (eSIM)', 'Internet (eSIM)', 'Internet (eSIM)') + '</h3><div id="tripEsim" class="panel">' + tx('جارٍ تحميل الباقات…', 'Loading plans…', 'Chargement…') + '</div></section>' +
+      '<section class="trip-sec"><h3>' + tx('التنقّل في الوجهة', 'Getting around', 'Se déplacer') + '</h3><div class="trip-cards">' +
+      '<button class="trip-card" data-page="transfer"><strong>' + tx('نقل من المطار وإليه', 'Airport transfers', 'Transferts aéroport') + '</strong><span>Welcome Pickups · GetTransfer</span></button>' +
+      '<button class="trip-card" data-page="car"><strong>' + tx('تأجير سيارة', 'Rent a car', 'Louer une voiture') + '</strong><span>Auto Europe · QEEQ</span></button></div></section>' +
+      '<section class="trip-sec"><h3>' + tx('عن الوجهة', 'About the destination', 'La destination') + '</h3><div id="tripInfo" class="trip-info"><div class="panel">' + tx('جارٍ التحميل…', 'Loading…', 'Chargement…') + '</div></div></section>' +
+      '<p class="notice">' + tx('الأسعار تقريبية وقد تتغير. يكتمل الحجز والدفع على موقع الشريك، وقد نحصل على عمولة دون أي تكلفة إضافية عليك.', 'Prices are indicative and may change. Booking and payment happen on the partner site; we may earn a commission at no extra cost to you.', 'Prix indicatifs. Réservation et paiement chez le partenaire ; nous pouvons percevoir une commission sans frais pour vous.') + '</p>' +
+      '<button type="button" id="tripNew" class="browse-all">' + tx('رحلة جديدة', 'New trip', 'Nouveau voyage') + '</button>';
+  };
+
+  function aviasalesSearch(p) {
+    return 'https://www.aviasales.com/search/' + p.from.code + ddmm(p.depart) + p.to.code + (p.ret ? ddmm(p.ret) : '') + p.adults + '?marker=' + MARKER;
+  }
+  const KIWI = 'https://tp.media/click?shmarker=811337&promo_id=3673&source_type=link&type=click&campaign_id=111';
+  async function loadFlights(p) {
+    const box = $('tripFlights'); if (!box) return;
+    const cur = 'usd';
+    const links = '<div class="row flight-links"><a class="btn" href="' + E(aviasalesSearch(p)) + '" target="_blank" rel="noopener sponsored">' + tx('كل الرحلات على Aviasales', 'All flights on Aviasales', 'Tous les vols sur Aviasales') + '</a><a class="btn" href="' + E(KIWI) + '" target="_blank" rel="noopener sponsored">' + tx('ابحث على Kiwi.com', 'Search on Kiwi.com', 'Chercher sur Kiwi.com') + '</a></div>';
+    const get = async (depart, ret) => {
+      const q = new URLSearchParams({ action: 'prices', origin: p.from.code, destination: p.to.code, depart, currency: cur });
+      if (ret) q.set('return', ret);
+      const r = await fetch(FN + '?' + q, { signal: AbortSignal.timeout(12000) });
+      if (!r.ok) throw Error(String(r.status));
+      return (await r.json()).data || [];
+    };
+    try {
+      let list = await get(p.depart, p.ret), approx = false;
+      if (!list.length) { list = await get(p.depart.slice(0, 7), p.ret ? p.ret.slice(0, 7) : ''); approx = true; }
+      if (!list.length) { box.innerHTML = '<p>' + tx('لا توجد أسعار محفوظة لهذا المسار الآن. ابحث مباشرة لدى الشركاء:', 'No saved prices for this route yet. Search directly with our partners:', 'Pas de prix enregistrés pour ce trajet. Cherchez chez nos partenaires :') + '</p>' + links; return; }
+      list = list.slice(0, 5);
+      box.innerHTML = (approx ? '<p class="muted">' + tx('لا أسعار ليومك بالتحديد؛ هذه أرخص الأسعار في الشهر نفسه.', 'No prices for your exact day; these are the cheapest in the same month.', 'Pas de prix pour ce jour ; voici les moins chers du mois.') + '</p>' : '') +
+        '<div class="flights">' + list.map((f, n) => {
+          const dur = f.duration ? Math.round(f.duration / 60) : 0;
+          return '<article class="flight' + (n === 0 ? ' best' : '') + '">' + (n === 0 ? '<em>' + tx('الأرخص', 'Cheapest', 'Le moins cher') + '</em>' : '') +
+            '<img src="https://pics.avs.io/60/60/' + E(f.airline) + '.png" alt="' + E(f.airline) + '" width="36" height="36" loading="lazy">' +
+            '<div class="f-main"><strong>' + E(fmtDate(f.departure_at)) + ' · ' + E(fmtTime(f.departure_at)) + '</strong><span>' + E(f.origin_airport) + ' → ' + E(f.destination_airport) + ' · ' + E(stopsText(f.transfers || 0)) + (dur ? ' · ' + E(hoursText(dur)) : '') + '</span>' +
+            (f.return_at ? '<span>' + tx('العودة', 'Return', 'Retour') + ': ' + E(fmtDate(f.return_at)) + ' · ' + E(stopsText(f.return_transfers || 0)) + '</span>' : '') + '</div>' +
+            '<div class="f-price"><b>' + E(money(f.price, cur)) + '</b>' + (f.link ? '<a class="btn primary-link" href="' + E(f.link) + '" target="_blank" rel="noopener sponsored">' + tx('احجز', 'Book', 'Réserver') + '</a>' : '') + '</div></article>';
+        }).join('') + '</div><p class="muted">' + tx('السعر للمسافر الواحد، من عمليات بحث حديثة على Aviasales.', 'Price per traveler, from recent Aviasales searches.', 'Prix par voyageur, recherches récentes Aviasales.') + '</p>' + links;
+    } catch {
+      box.innerHTML = '<p>' + tx('تعذر تحميل الأسعار الآن. ابحث مباشرة لدى الشركاء:', 'Prices unavailable right now. Search directly with our partners:', 'Prix indisponibles. Cherchez chez nos partenaires :') + '</p>' + links;
+    }
+  }
+
+  const OTHER_ESIM = '<div class="row esim-links"><a class="btn" href="https://saily.tpk.lv/nTJjerBb" target="_blank" rel="noopener sponsored">Saily</a><a class="btn" href="https://yesim.tpk.lv/DnU2Iyjo" target="_blank" rel="noopener sponsored">Yesim</a><a class="btn" href="https://tp.media/click?shmarker=811337&amp;promo_id=9150&amp;source_type=link&amp;type=click&amp;campaign_id=636" target="_blank" rel="noopener sponsored">GigSky</a></div>';
+  async function loadEsim(p) {
+    const box = $('tripEsim'); if (!box) return;
+    try {
+      const res = await fetch('data/airalo.xml'); if (!res.ok) throw Error();
+      const plans = parseAiralo(await res.text());
+      const en = new Intl.DisplayNames(['en'], { type: 'region' });
+      const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+      const alias = { 'south korea': 'KR', 'turkey': 'TR', 'united states': 'US', 'united kingdom': 'GB', 'czech republic': 'CZ', 'taiwan': 'TW', 'vietnam': 'VN', 'laos': 'LA', 'bolivia': 'BO', 'tanzania': 'TZ', 'moldova': 'MD', 'brunei': 'BN', 'macao': 'MO', 'cape verde': 'CV', "cote d'ivoire": 'CI', 'palestine, state of': 'PS', 'democratic republic of the congo': 'CD', 'republic of the congo': 'CG', 'kosovo': 'XK', 'reunion': 'RE' };
+      const want = p.to.country_code;
+      const dest = [...new Set(plans.map(x => x.destination))].find(d => alias[norm(d)] === want || norm(en.of(want) || '') === norm(d));
+      const mine = dest ? plans.filter(x => x.destination === dest && x.link).sort((a, b) => a.price - b.price) : [];
+      if (!mine.length) { box.innerHTML = '<p>' + tx('لا باقات Airalo لهذه الدولة، جرّب مزوّدين آخرين:', 'No Airalo plans for this country; try other providers:', 'Pas de forfait Airalo ; essayez :') + '</p>' + OTHER_ESIM; return; }
+      const label = v => /unlimited/i.test(v) ? tx('إنترنت مفتوح', 'Unlimited', 'Illimité') : (loc() === 'ar' ? v.replace(/\bgb\b/gi, 'غيغابايت').replace(/\bmb\b/gi, 'ميغابايت') : v.toUpperCase());
+      const tripDays = p.ret ? Math.max(1, Math.round((new Date(p.ret) - new Date(p.depart)) / 864e5)) : 7;
+      const fit = mine.filter(x => x.days >= tripDays);
+      const pick = (fit.length ? fit : mine).slice(0, 3);
+      box.innerHTML = '<p class="muted">' + (fit.length ? tx('باقات تكفي مدة رحلتك، من الأرخص:', 'Plans covering your trip, cheapest first:', 'Forfaits couvrant votre séjour :') : tx('أرخص الباقات المتاحة:', 'Cheapest plans:', 'Forfaits les moins chers :')) + '</p><div class="esim-grid">' +
+        pick.map(x => '<a class="esim-card" href="' + E(x.link) + '" target="_blank" rel="noopener sponsored"><strong>' + E(label(x.data)) + '</strong><span>' + E(daysText(x.days)) + '</span><b>' + E(money(x.price, 'usd')) + '</b><small>Airalo</small></a>').join('') + '</div>' +
+        '<button type="button" class="link-btn" id="tripEsimAll" data-dest="' + E(dest) + '">' + tx('كل باقات Airalo لهذه الدولة', 'All Airalo plans for this country', 'Tous les forfaits Airalo') + '</button>' +
+        '<p class="muted">' + tx('مزوّدون آخرون:', 'Other providers:', 'Autres fournisseurs :') + '</p>' + OTHER_ESIM;
+      $('tripEsimAll').onclick = e => { sharedDestination = e.target.dataset.dest; page = 'esim'; render(); window.scrollTo({ top: 0 }); };
+    } catch { box.innerHTML = '<p>' + tx('تعذر تحميل الباقات.', 'Unable to load plans.', 'Chargement impossible.') + '</p>' + OTHER_ESIM; }
+  }
+
+  const WMO = c => c === 0 ? tx('صافٍ', 'Clear', 'Dégagé') : c <= 2 ? tx('غائم جزئيًا', 'Partly cloudy', 'Partiellement nuageux') : c === 3 ? tx('غائم', 'Cloudy', 'Nuageux') : c <= 48 ? tx('ضباب', 'Fog', 'Brouillard') : c <= 57 ? tx('رذاذ', 'Drizzle', 'Bruine') : c <= 67 ? tx('مطر', 'Rain', 'Pluie') : c <= 77 ? tx('ثلج', 'Snow', 'Neige') : c <= 82 ? tx('زخات مطر', 'Showers', 'Averses') : c <= 86 ? tx('زخات ثلج', 'Snow showers', 'Averses de neige') : tx('عواصف رعدية', 'Thunderstorms', 'Orages');
+  async function loadInfo(p) {
+    const box = $('tripInfo'); if (!box) return;
+    const cards = { weather: '', time: '', money: '' };
+    const draw = () => { box.innerHTML = (cards.weather + cards.time + cards.money) || '<div class="panel">' + tx('لا تتوفر معلومات الآن.', 'No information available.', 'Aucune information.') + '</div>'; };
+    const jobs = [];
+    if (Number.isFinite(p.to.lat) && Number.isFinite(p.to.lon)) {
+      jobs.push(fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.to.lat + '&longitude=' + p.to.lon + '&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16', { signal: AbortSignal.timeout(10000) }).then(r => r.json()).then(w => {
+        const days = (w.daily?.time || []).map((d, n) => ({ d, max: w.daily.temperature_2m_max[n], min: w.daily.temperature_2m_min[n], c: w.daily.weather_code[n] }));
+        const inTrip = days.filter(x => x.d >= p.depart && x.d <= (p.ret || p.depart));
+        const show = (inTrip.length ? inTrip : days).slice(0, 7);
+        cards.weather = '<div class="panel info-card"><h4>' + (inTrip.length ? tx('الطقس أثناء رحلتك', 'Weather during your trip', 'Météo pendant le voyage') : tx('الطقس هذه الأيام', 'Weather these days', 'Météo actuelle')) + '</h4>' +
+          (inTrip.length ? '' : '<p class="muted">' + tx('توقعات أيام رحلتك تظهر قبل السفر بـ ١٦ يومًا.', 'Forecast for your dates appears 16 days before travel.', 'Prévisions disponibles 16 jours avant.') + '</p>') +
+          '<div class="wx">' + show.map(x => '<div><span>' + E(fmtDate(x.d, { weekday: 'short', day: 'numeric' })) + '</span><b>' + Math.round(x.max) + '° / ' + Math.round(x.min) + '°</b><small>' + E(WMO(x.c)) + '</small></div>').join('') + '</div></div>';
+        const diffH = Math.round((w.utc_offset_seconds / 3600 + new Date().getTimezoneOffset() / 60) * 2) / 2;
+        const abs = Math.abs(diffH);
+        cards.time = '<div class="panel info-card"><h4>' + tx('فرق التوقيت', 'Time difference', 'Décalage horaire') + '</h4><p><b>' + (diffH === 0 ? tx('نفس توقيتك', 'Same as your time', 'Même heure') : (loc() === 'ar' ? (Number.isInteger(abs) ? hoursText(abs) : abs + ' ساعة') + ' ' + (diffH > 0 ? 'قبل توقيتك' : 'بعد توقيتك') : abs + (loc() === 'fr' ? ' h ' + (diffH > 0 ? 'd’avance' : 'de retard') : ' h ' + (diffH > 0 ? 'ahead' : 'behind')))) + '</b></p><p class="muted">' + E(w.timezone || '') + '</p></div>';
+        draw();
+      }).catch(() => {}));
+    }
+    if (p.to.country_code) {
+      jobs.push(Promise.all([
+        fetch('https://restcountries.com/v3.1/alpha/' + p.to.country_code + '?fields=currencies', { signal: AbortSignal.timeout(10000) }).then(r => r.json()),
+        fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(10000) }).then(r => r.json())
+      ]).then(([c, fx]) => {
+        const code = Object.keys(c.currencies || {})[0];
+        if (!code) return;
+        const name = c.currencies[code]?.name || code;
+        let dn = name; try { dn = new Intl.DisplayNames([loc()], { type: 'currency' }).of(code) || name; } catch {}
+        const rate = fx.rates?.[code];
+        cards.money = '<div class="panel info-card"><h4>' + tx('العملة', 'Currency', 'Devise') + '</h4><p><b>' + E(dn) + ' (' + E(code) + ')</b></p>' + (rate && code !== 'USD' ? '<p>' + tx('١ دولار أمريكي = ', '1 US dollar = ', '1 dollar US = ') + E(rate >= 100 ? Math.round(rate).toLocaleString() : rate.toFixed(2)) + ' ' + E(code) + '</p>' : '') + '<button type="button" class="link-btn" data-page="currency">' + tx('محوّل العملات', 'Currency converter', 'Convertisseur') + '</button></div>';
+        draw();
+      }).catch(() => {}));
+    }
+    await Promise.all(jobs); draw();
+  }
+
+  window.plannerInit = () => {
+    bindForm();
+    if (page !== 'trip') return;
+    const p = L('plan', null);
+    if (!validPlan(p)) return;
+    const edit = $('tripEdit'), box = $('tripEditBox');
+    if (edit) edit.onclick = () => { box.hidden = !box.hidden; };
+    const share = $('tripShare');
+    if (share) share.onclick = () => document.getElementById('shareWujhati')?.click();
+    const nw = $('tripNew');
+    if (nw) nw.onclick = () => { try { localStorage.removeItem('wj-plan'); } catch {} page = 'home'; render(); window.scrollTo({ top: 0 }); };
+    loadFlights(p); loadEsim(p); loadInfo(p);
+  };
+})();
