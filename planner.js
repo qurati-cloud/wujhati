@@ -57,7 +57,7 @@
     '<h1>' + tx('رحلتك كاملة بكبسة زر', 'Your whole trip in one tap', 'Tout votre voyage en un clic') + '</h1>' +
     '<p>' + tx('طيران، إنترنت، نقل من المطار وسيارات… قارن الأسعار واختر بنفسك.', 'Flights, internet, airport transfers and cars — compare prices and choose yourself.', 'Vols, internet, transferts et voitures — comparez et choisissez.') + '</p>' +
     window.plannerForm(false) +
-    '<div class="ph-chips">' + [['flight', tx('أسعار الطيران', 'Flight prices', 'Prix des vols')], ['esim', 'eSIM'], ['transfer', tx('نقل المطار', 'Airport transfers', 'Transferts')], ['car', tx('تأجير السيارات', 'Car rental', 'Location de voiture')], ['currency', tx('العملات', 'Currency', 'Devises')], ['services', tx('المزيد…', 'More…', 'Plus…')]].map(([pg, c]) => '<button type="button" data-page="' + pg + '"' + (pg === 'services' ? ' class="more"' : '') + '>' + E(c) + '</button>').join('') + '</div></section>';
+    '<div class="ph-chips">' + [['flight', tx('أسعار الطيران', 'Flight prices', 'Prix des vols')], ['esim', 'eSIM'], ['transfer', tx('نقل المطار', 'Airport transfers', 'Transferts')], ['car', tx('تأجير السيارات', 'Car rental', 'Location de voiture')], ['currency', tx('العملات', 'Currency', 'Devises')], ['services', tx('كل خدماتنا', 'All our services', 'Tous nos services')]].map(([pg, c]) => '<button type="button" data-page="' + pg + '"' + (pg === 'services' ? ' class="more"' : '') + '>' + E(c) + '</button>').join('') + '</div></section>';
 
   async function searchPlaces(term) {
     const r = await fetch(FN + '?action=places&locale=' + loc() + '&term=' + encodeURIComponent(term), { signal: AbortSignal.timeout(8000) });
