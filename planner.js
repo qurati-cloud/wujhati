@@ -4,6 +4,26 @@
   const FN = 'https://dpvzzkhbsicbkjaazjjd.supabase.co/functions/v1/wujhati-flights';
   const MARKER = '811337';
   const CUR={"AT":"EUR","BE":"EUR","HR":"EUR","CY":"EUR","EE":"EUR","FI":"EUR","FR":"EUR","DE":"EUR","GR":"EUR","IE":"EUR","IT":"EUR","LV":"EUR","LT":"EUR","LU":"EUR","MT":"EUR","NL":"EUR","PT":"EUR","SK":"EUR","SI":"EUR","ES":"EUR","AD":"EUR","MC":"EUR","SM":"EUR","VA":"EUR","ME":"EUR","XK":"EUR","GF":"EUR","GP":"EUR","MQ":"EUR","RE":"EUR","YT":"EUR","BL":"EUR","MF":"EUR","PM":"EUR","US":"USD","CA":"CAD","GB":"GBP","LB":"LBP","TR":"TRY","AE":"AED","SA":"SAR","QA":"QAR","KW":"KWD","BH":"BHD","OM":"OMR","JO":"JOD","EG":"EGP","MA":"MAD","DZ":"DZD","TN":"TND","LY":"LYD","SY":"SYP","IQ":"IQD","IR":"IRR","YE":"YER","SD":"SDG","PS":"ILS","IL":"ILS","CH":"CHF","LI":"CHF","NO":"NOK","SE":"SEK","DK":"DKK","IS":"ISK","PL":"PLN","CZ":"CZK","HU":"HUF","RO":"RON","BG":"BGN","RS":"RSD","BA":"BAM","MK":"MKD","AL":"ALL","MD":"MDL","UA":"UAH","BY":"BYN","RU":"RUB","GE":"GEL","AM":"AMD","AZ":"AZN","KZ":"KZT","UZ":"UZS","KG":"KGS","TJ":"TJS","TM":"TMT","AF":"AFN","PK":"PKR","IN":"INR","BD":"BDT","LK":"LKR","NP":"NPR","BT":"BTN","MV":"MVR","CN":"CNY","HK":"HKD","MO":"MOP","TW":"TWD","JP":"JPY","KR":"KRW","MN":"MNT","TH":"THB","VN":"VND","LA":"LAK","KH":"KHR","MM":"MMK","MY":"MYR","SG":"SGD","ID":"IDR","PH":"PHP","BN":"BND","TL":"USD","AU":"AUD","NZ":"NZD","FJ":"FJD","PG":"PGK","MX":"MXN","GT":"GTQ","HN":"HNL","SV":"USD","NI":"NIO","CR":"CRC","PA":"PAB","CU":"CUP","DO":"DOP","HT":"HTG","JM":"JMD","BS":"BSD","BB":"BBD","TT":"TTD","PR":"USD","CO":"COP","VE":"VES","EC":"USD","PE":"PEN","BO":"BOB","CL":"CLP","AR":"ARS","UY":"UYU","PY":"PYG","BR":"BRL","GY":"GYD","SR":"SRD","ZA":"ZAR","NG":"NGN","GH":"GHS","KE":"KES","TZ":"TZS","UG":"UGX","RW":"RWF","ET":"ETB","SN":"XOF","CI":"XOF","ML":"XOF","BF":"XOF","NE":"XOF","TG":"XOF","BJ":"XOF","GW":"XOF","CM":"XAF","GA":"XAF","TD":"XAF","CF":"XAF","CG":"XAF","GQ":"XAF","CD":"CDF","AO":"AOA","ZM":"ZMW","ZW":"ZWL","MW":"MWK","MZ":"MZN","NA":"NAD","BW":"BWP","LS":"LSL","SZ":"SZL","MG":"MGA","MU":"MUR","SC":"SCR","CV":"CVE","GM":"GMD","GN":"GNF","SL":"SLE","LR":"LRD","MR":"MRU","SO":"SOS","DJ":"DJF","ER":"ERN","SS":"SSP","BI":"BIF","KM":"KMF"};
+
+  const ICONS = {
+    pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.4.2 4 1.8 4.5 4.4"/>',
+    plane: '<path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l4-4"/>',
+    sim: '<path d="M7 3h7l4 4v12.5A1.5 1.5 0 0 1 16.5 21h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z"/><rect x="9" y="11" width="6" height="6" rx="1"/>',
+    car: '<path d="M4 16v-4l2-5h12l2 5v4M4 16h16M4 16v2.5M20 16v2.5"/><circle cx="7.5" cy="13.5" r=".8"/><circle cx="16.5" cy="13.5" r=".8"/>',
+    van: '<path d="M3 16V8a2 2 0 0 1 2-2h10l5 5v5M3 16h17"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M15 6v5h5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    swap: '<path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3"/>',
+    home: '<path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/><path d="M10 20.5v-5h4v5"/>',
+    ticket: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    bookmark: '<path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4-6.5 4V5a1 1 0 0 1 1-1z"/>',
+    share: '<path d="M14 5l6 6-6 6M20 11h-8a7 7 0 0 0-7 7"/>',
+    coins: '<ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.5c.6 1.2 2.5 2 5 2 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/>'
+  };
+  window.wjIcon = (n, cls) => '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || '') + '</svg>';
+  const ic = n => window.wjIcon(n);
   const loc = () => ['ar', 'en', 'fr'][i()];
   const tx = (a, e, f) => t(a, e, f);
 
@@ -37,27 +57,33 @@
   };
 
   // ---- form ----
-  const field = (name, label, html) => '<label class="pf-field pf-' + name + '"><span>' + label + '</span>' + html + '</label>';
+  const field = (name, label, icon, html) => '<label class="pf-field pf-' + name + '"><span class="pf-ic">' + ic(icon) + '</span><span class="pf-body"><span class="pf-lab">' + label + '</span>' + html + '</span></label>';
   function placeField(name, label, placeholder, value) {
-    return field(name, label, '<div class="pf-place"><input name="' + name + '" autocomplete="off" required maxlength="60" placeholder="' + E(placeholder) + '" value="' + E(value ? value.name + ' (' + value.code + ')' : '') + '" data-code="' + E(value?.code || '') + '"><div class="pf-suggest" role="listbox"></div></div>');
+    return '<div class="pf-place pf-' + name + '">' + field(name, label, 'pin', '<input name="' + name + '" autocomplete="off" required maxlength="60" placeholder="' + E(placeholder) + '" value="' + E(value ? value.name + ' (' + value.code + ')' : '') + '" data-code="' + E(value?.code || '') + '">') + '<div class="pf-suggest" role="listbox"></div></div>';
   }
   window.plannerForm = (compact) => {
     const p = L('plan', null) || {};
     return '<form id="plannerForm" class="planner-form' + (compact ? ' compact' : '') + '" novalidate>' +
-      placeField('from', tx('من', 'From', 'De'), tx('مدينة الانطلاق', 'Departure city', 'Ville de départ'), p.from) +
-      placeField('to', tx('إلى', 'To', 'À'), tx('إلى أين تسافر؟', 'Where to?', 'Où allez-vous ?'), p.to) +
-      field('depart', tx('الذهاب', 'Depart', 'Aller'), '<input type="date" name="depart" required min="' + today() + '" value="' + E(p.depart || '') + '">') +
-      field('ret', tx('العودة (اختياري)', 'Return (optional)', 'Retour (facultatif)'), '<input type="date" name="ret" min="' + today() + '" value="' + E(p.ret || '') + '">') +
-      field('adults', tx('المسافرون', 'Travelers', 'Voyageurs'), '<select name="adults">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<option value="' + n + '"' + ((p.adults || 1) === n ? ' selected' : '') + '>' + E(travelersText(n)) + '</option>').join('') + '</select>') +
-      '<button class="primary pf-go" type="submit">' + tx('جهّز رحلتي', 'Plan my trip', 'Préparer mon voyage') + '</button>' +
+      '<div class="pf-route">' + placeField('from', tx('من', 'From', 'De'), tx('مدينة الانطلاق', 'Departure city', 'Ville de départ'), p.from) +
+      '<button type="button" class="pf-swap" aria-label="' + tx('تبديل', 'Swap', 'Inverser') + '">' + ic('swap') + '</button>' +
+      placeField('to', tx('إلى', 'To', 'À'), tx('إلى أين تسافر؟', 'Where to?', 'Où allez-vous ?'), p.to) + '</div>' +
+      '<div class="pf-dates">' + field('depart', tx('الذهاب', 'Depart', 'Aller'), 'cal', '<input type="date" name="depart" required min="' + today() + '" value="' + E(p.depart || '') + '">') +
+      field('ret', tx('العودة (اختياري)', 'Return (optional)', 'Retour (facultatif)'), 'cal', '<input type="date" name="ret" min="' + today() + '" value="' + E(p.ret || '') + '">') + '</div>' +
+      field('adults', tx('المسافرون', 'Travelers', 'Voyageurs'), 'users', '<select name="adults">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<option value="' + n + '"' + ((p.adults || 1) === n ? ' selected' : '') + '>' + E(travelersText(n)) + '</option>').join('') + '</select>') +
+      '<button class="primary pf-go" type="submit">' + ic('search') + '<span>' + tx('جهّز رحلتي', 'Plan my trip', 'Préparer mon voyage') + '</span></button>' +
       '<p class="pf-error" role="alert"></p></form>';
   };
-  window.plannerHero = () => '<section class="hero planner-hero"><div class="ph-deco" aria-hidden="true"><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 100 C 120 10, 260 140, 400 30" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="6 8"/><g transform="translate(330 40) rotate(-20)"><path d="M0 0 L22 6 L0 12 L4 6 Z" fill="#f6ae53"/></g></svg></div>' +
-    '<small>' + tx('تطبيق واحد لكل الرحلة', 'One app for the whole trip', 'Une appli pour tout le voyage') + '</small>' +
+  window.plannerHero = () => '<section class="planner-hero">' +
+    '<div class="ph-top"><svg class="ph-path" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 120 C 90 40, 200 150, 330 50" fill="none" stroke="#ffffff59" stroke-width="2" stroke-dasharray="6 8"/></svg>' +
+    '<svg class="ph-plane" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 L60 8 L40 56 L30 36 Z" fill="#f6ae53"/><path d="M30 36 L60 8 L26 32 Z" fill="#e08f2e"/><path d="M30 36 L34 50 L40 56 Z" fill="#c97a1f"/></svg>' +
+    '<svg class="ph-compass" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#f6ae53"/><circle cx="32" cy="32" r="20" fill="#fff7ea"/><path d="M32 14 L37 32 L32 50 L27 32 Z" fill="#e2553b"/><path d="M32 32 L37 32 L32 50 Z" fill="#0b4f5a"/><circle cx="32" cy="32" r="3" fill="#0b2f3a"/></svg>' +
+    '<span class="ph-badge">' + ic('plane') + tx('تطبيق واحد لكل الرحلة', 'One app for the whole trip', 'Une appli pour tout le voyage') + '</span>' +
     '<h1>' + tx('رحلتك كاملة بكبسة زر', 'Your whole trip in one tap', 'Tout votre voyage en un clic') + '</h1>' +
-    '<p>' + tx('طيران، إنترنت، نقل من المطار وسيارات… قارن الأسعار واختر بنفسك.', 'Flights, internet, airport transfers and cars — compare prices and choose yourself.', 'Vols, internet, transferts et voitures — comparez et choisissez.') + '</p>' +
-    window.plannerForm(false) +
-    '<div class="ph-chips">' + [['flight', tx('أسعار الطيران', 'Flight prices', 'Prix des vols')], ['esim', 'eSIM'], ['transfer', tx('نقل المطار', 'Airport transfers', 'Transferts')], ['car', tx('تأجير السيارات', 'Car rental', 'Location de voiture')], ['currency', tx('العملات', 'Currency', 'Devises')], ['services', tx('كل خدماتنا', 'All our services', 'Tous nos services')]].map(([pg, c]) => '<button type="button" data-page="' + pg + '"' + (pg === 'services' ? ' class="more"' : '') + '>' + E(c) + '</button>').join('') + '</div></section>';
+    '<p>' + tx('طيران، إنترنت، نقل من المطار وسيارات… قارن الأسعار واختر بنفسك.', 'Flights, internet, airport transfers and cars — compare prices and choose yourself.', 'Vols, internet, transferts et voitures — comparez et choisissez.') + '</p></div>' +
+    '<div class="ph-card"><div class="ph-tabs" role="tablist">' +
+    [['trip', 'plane', tx('رحلات', 'Trips', 'Voyages')], ['esim', 'sim', 'eSIM'], ['car', 'car', tx('سيارات', 'Cars', 'Voitures')], ['transfer', 'van', tx('نقل المطار', 'Transfers', 'Transferts')]].map(([pg, icn, lab], n) => '<button type="button" role="tab"' + (n === 0 ? ' class="on" aria-selected="true"' : ' data-page="' + pg + '"') + '>' + ic(icn) + '<span>' + E(lab) + '</span></button>').join('') + '</div>' +
+    window.plannerForm(false) + '</div>' +
+    '<div class="ph-chips"><button type="button" data-page="currency">' + ic('coins') + E(tx('العملات', 'Currency', 'Devises')) + '</button><button type="button" data-page="services" class="more">' + ic('grid') + E(tx('كل خدماتنا', 'All our services', 'Tous nos services')) + '</button></div></section>';
 
   async function searchPlaces(term) {
     const r = await fetch(FN + '?action=places&locale=' + loc() + '&term=' + encodeURIComponent(term), { signal: AbortSignal.timeout(8000) });
@@ -96,6 +122,8 @@
     const store = { from: old.from || null, to: old.to || null };
     bindPlace(form.elements.from, store); bindPlace(form.elements.to, store);
     const err = form.querySelector('.pf-error');
+    const sw = form.querySelector('.pf-swap');
+    if (sw) sw.onclick = () => { const f = form.elements.from, t2 = form.elements.to; [f.value, t2.value] = [t2.value, f.value]; [f.dataset.code, t2.dataset.code] = [t2.dataset.code, f.dataset.code]; [store.from, store.to] = [store.to, store.from]; };
     form.elements.depart.addEventListener('change', () => { form.elements.ret.min = form.elements.depart.value || today(); });
     form.onsubmit = async e => {
       e.preventDefault(); err.textContent = '';
